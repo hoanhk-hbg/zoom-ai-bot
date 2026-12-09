@@ -1,0 +1,50 @@
+name: zoom-ai-bot
+
+services:
+  backend:
+    build:
+      context: ./backend
+    container_name: zoom-ai-bot-backend
+    restart: unless-stopped
+    init: true
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATA_DIR: /data
+      GOOGLE_APPLICATION_CREDENTIALS: /app/gcp_credentials.json
+      GEMINI_USE_VERTEX: ${GEMINI_USE_VERTEX:-false}
+      GEMINI_PROJECT: ${GEMINI_PROJECT:-}
+      GEMINI_LOCATION: ${GEMINI_LOCATION:-us-central1}
+    volumes:
+      - ./data:/data
+      - ${GOOGLE_APPLICATION_CREDENTIALS_HOST:-./backend/credentials.json}:/app/gcp_credentials.json:ro
+    ports:
+      - "8000:8000"
+    shm_size: "1gb"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://backend:8000
+    container_name: zoom-ai-bot-frontend
+    restart: unless-stopped
+    init: true
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy

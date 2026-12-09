@@ -1,0 +1,21 @@
+# Bí mật - không commit
+.env
+*.env.local
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Dữ liệu bot (bản ghi âm, screenshot debug)
+data/
+
+# Node / Next.js
+node_modules/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+
+# Hệ điều hành
+.DS_Store
